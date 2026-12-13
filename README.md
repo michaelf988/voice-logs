@@ -36,14 +36,14 @@ Deleting from the archive is permanent. Home Assistant's recorder keeps the sens
 
 ```yaml
 type: custom:voice-logs-card
-title: Puheavustajan keskustelut
+title: Sprachassistent-Gespräche
 page_size: 20
 height: 700px
 ```
 
-The card has a visual editor in Home Assistant for its title, sensor, page size, dimensions, and diagnostic details. In wide panel views it centers the archive in a readable column up to 1200px wide; set `width` to override that default. Height and width accept CSS dimensions such as `700px`, `40rem`, or `100%`; the archive list scrolls inside a set height. The query and response text is selectable for copy and paste. The card controls are currently in Finnish.
+The card has a visual editor in Home Assistant for its title, sensor, page size, dimensions, and diagnostic details. In wide panel views it centers the archive in a readable column up to 1200px wide; set `width` to override that default. Height and width accept CSS dimensions such as `700px`, `40rem`, or `100%`; the archive list scrolls inside a set height. The query and response text is selectable for copy and paste. The card controls are in German (fork).
 
-The card starts with visible conversations, newest first. Search covers the complete archive, including hidden conversations only when **Näytä piilotetut** is enabled. Use **Piilota** to take a turn out of the default view and **Palauta** to bring it back. Hiding never deletes a turn. The **Toiminta** section shows the recorded operation, its targets or selected parameters, and the available outcome. It covers AI tool calls, native intent targets, and service calls connected to the active Assist context. A service dispatch is labelled **Palvelukutsu tehty**, not claimed as a confirmed success. Unfinished or historical calls without results are labelled explicitly.
+The card starts with visible conversations, newest first. Search covers the complete archive, including hidden conversations only when **Ausgeblendete anzeigen** is enabled. Use **Gespräch ausblenden** to take a turn out of the default view and **Gespräch wiederherstellen** to bring it back. Hiding never deletes a turn. The **Aktionen** section shows the recorded operation, its targets or selected parameters, and the available outcome. It covers AI tool calls, native intent targets, and service calls connected to the active Assist context. A service dispatch is labelled **Dienstaufruf gesendet**, not claimed as a confirmed success. Unfinished or historical calls without results are labelled explicitly.
 
 ### Theme and CSS customization
 
@@ -72,7 +72,7 @@ my_theme:
   voice-logs-assistant-bubble-background: "#292a30"
 ```
 
-Each conversation shows its timestamp and processing mode directly below the user message. Timestamps are relative through the day before yesterday, then switch to an absolute date and time. Hover over the timestamp to see the exact local date and time, or over **AI** / **Paikallinen** to see how the request was handled. The Assistant reply has compact play and hide/restore icon buttons beside its bubble; hover for an explanation, and use play to open **Toiminta** only when needed. Tooltips on action outcomes explain whether Home Assistant confirmed success or only sent a service call. Hiding takes a turn out of the default view but never deletes it.
+Each conversation shows its timestamp and processing mode directly below the user message. Timestamps are relative through the day before yesterday, then switch to an absolute date and time. Hover over the timestamp to see the exact local date and time, or over **KI** / **Lokal** to see how the request was handled. The Assistant reply has compact play and hide/restore icon buttons beside its bubble; hover for an explanation, and use play to open **Aktionen** only when needed. Tooltips on action outcomes explain whether Home Assistant confirmed success or only sent a service call. Hiding takes a turn out of the default view but never deletes it.
 
 Older entries may lack action details. Voice Logs can enrich entries whose original HA debug run is still available; it does not invent actions for older transcripts. Search also matches saved action names and targets.
 

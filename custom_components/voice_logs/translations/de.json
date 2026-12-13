@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Voice Logs",
+        "description": "Assist-Gespräche von Home Assistant speichern und durchsuchen."
+      }
+    },
+    "abort": {
+      "already_configured": "Voice Logs ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Voice Logs",
+        "data": {
+          "allowed_user_ids": "Benutzer, die das Gesprächsarchiv lesen dürfen (Administratoren dürfen es immer)",
+          "retention_days": "Gespräche aufbewahren für (Tage)"
+        }
+      }
+    }
+  },
+  "services": {
+    "hide_conversation": {
+      "name": "Gespräch ausblenden",
+      "description": "Blendet ein Gespräch in der Standardansicht von Voice Logs aus; es bleibt durchsuchbar und wiederherstellbar.",
+      "fields": {
+        "conversation_id": {
+          "name": "Gesprächs-ID",
+          "description": "ID des Gesprächs, das ausgeblendet werden soll."
+        }
+      }
+    },
+    "restore_conversation": {
+      "name": "Gespräch wiederherstellen",
+      "description": "Zeigt ein ausgeblendetes Gespräch wieder in der Standardansicht von Voice Logs an.",
+      "fields": {
+        "conversation_id": {
+          "name": "Gesprächs-ID",
+          "description": "ID des Gesprächs, das wiederhergestellt werden soll."
+        }
+      }
+    }
+  }
+}

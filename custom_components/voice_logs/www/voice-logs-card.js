@@ -142,17 +142,17 @@ class VoiceLogsCard extends HTMLElement {
         <h2></h2>
         <div class="live"></div>
         <div class="toolbar">
-          <input class="search" type="search" placeholder="Hae kysymyksistä ja vastauksista…" aria-label="Hae keskusteluista"
-            title="Haku kattaa kysymykset, vastaukset ja tallennetun toiminnan.">
-          <label title="Piilotetut keskustelut säilyvät arkistossa. Valitse tämä nähdäksesi ja palauttaaksesi ne."><input class="show-hidden" type="checkbox"> Näytä piilotetut</label>
-          <span class="count" title="Arkistoon tallennettujen keskustelujen määrä."></span>
+          <input class="search" type="search" placeholder="In Fragen und Antworten suchen…" aria-label="Gespräche durchsuchen"
+            title="Die Suche umfasst Fragen, Antworten und gespeicherte Aktionen.">
+          <label title="Ausgeblendete Gespräche bleiben im Archiv. Aktivieren, um sie anzuzeigen und wiederherzustellen."><input class="show-hidden" type="checkbox"> Ausgeblendete anzeigen</label>
+          <span class="count" title="Anzahl der im Archiv gespeicherten Gespräche."></span>
         </div>
         <div class="error" hidden></div>
         <div class="history"></div>
-        <div class="pager"><button class="more" type="button" title="Lataa arkistosta seuraava, vanhempien keskustelujen sivu.">Näytä vanhemmat</button></div>
+        <div class="pager"><button class="more" type="button" title="Nächste Seite mit älteren Gesprächen aus dem Archiv laden.">Ältere anzeigen</button></div>
       </ha-card>`;
 
-    this.shadowRoot.querySelector("h2").textContent = this._config?.title || "Puheavustajan keskustelut";
+    this.shadowRoot.querySelector("h2").textContent = this._config?.title || "Sprachassistent-Gespräche";
     const search = this.shadowRoot.querySelector(".search");
     search.addEventListener("input", () => {
       this._query = search.value;
@@ -207,7 +207,7 @@ class VoiceLogsCard extends HTMLElement {
       this._render();
     } catch (err) {
       if (requestId !== this._requestId) return;
-      error.textContent = `Keskusteluhistoriaa ei voitu ladata: ${err.message || err}`;
+      error.textContent = `Gesprächsverlauf konnte nicht geladen werden: ${err.message || err}`;
       error.hidden = false;
     }
   }
@@ -220,7 +220,7 @@ class VoiceLogsCard extends HTMLElement {
       await this._fetchPage(0);
     } catch (err) {
       const error = this.shadowRoot.querySelector(".error");
-      error.textContent = `Keskustelun päivitys epäonnistui: ${err.message || err}`;
+      error.textContent = `Gespräch konnte nicht aktualisiert werden: ${err.message || err}`;
       error.hidden = false;
     }
   }
@@ -230,22 +230,22 @@ class VoiceLogsCard extends HTMLElement {
     const root = this.shadowRoot.querySelector(".history");
     root.replaceChildren(...this._items.map((item) => this._renderTurn(item)));
     const count = this.shadowRoot.querySelector(".count");
-    count.textContent = this._total ? `${this._total} keskustelua` : "";
+    count.textContent = this._total ? `${this._total} ${this._total === 1 ? "Gespräch" : "Gespräche"}` : "";
     count.title = this._query
-      ? "Tulosten kokonaismäärä nykyisellä haulla."
-      : "Arkistoon tallennettujen keskustelujen kokonaismäärä.";
+      ? "Gesamtzahl der Treffer für die aktuelle Suche."
+      : "Gesamtzahl der im Archiv gespeicherten Gespräche.";
     const hasMore = this._items.length < this._total;
     this.shadowRoot.querySelector(".more").hidden = !hasMore;
     this.shadowRoot.querySelector(".pager").hidden = !hasMore;
     if (!this._items.length && !this._query) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "Keskustelut tulevat tähän, kun käytät Assistia.";
+      empty.textContent = "Gespräche erscheinen hier, sobald du Assist verwendest.";
       root.append(empty);
     } else if (!this._items.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "Ei hakutuloksia.";
+      empty.textContent = "Keine Suchergebnisse.";
       root.append(empty);
     }
   }
@@ -259,12 +259,12 @@ class VoiceLogsCard extends HTMLElement {
     box.className = "turn";
     const label = document.createElement("div");
     label.className = "status";
-    label.textContent = turn.status === "error" ? "Assist-virhe" : turn.finished ? "Valmis" : "Assist käsittelee pyyntöä…";
+    label.textContent = turn.status === "error" ? "Assist-Fehler" : turn.finished ? "Fertig" : "Assist bearbeitet die Anfrage…";
     label.title = turn.status === "error"
-      ? "Assist ei pystynyt käsittelemään tätä pyyntöä loppuun."
+      ? "Assist konnte diese Anfrage nicht vollständig bearbeiten."
       : turn.finished
-        ? "Assist on saanut tämän keskusteluvuoron valmiiksi."
-        : "Assist käsittelee pyyntöä parhaillaan.";
+        ? "Assist hat diesen Gesprächsschritt abgeschlossen."
+        : "Assist bearbeitet die Anfrage gerade.";
     box.append(label);
     box.append(this._bubble("user", turn.query));
     if (turn.answer) box.append(this._bubble("assistant", turn.answer));
@@ -283,25 +283,25 @@ class VoiceLogsCard extends HTMLElement {
       timestamp.dateTime = turn.created_at;
       timestamp.textContent = timestampText;
       timestamp.title = new Date(turn.created_at).toLocaleString(
-        this._hass?.locale?.language || navigator.language || "fi",
+        this._hass?.locale?.language || navigator.language || "de",
       );
       userMeta.append(timestamp);
     }
     const debug = turn.debug || {};
     if (debug.mode) {
       const mode = document.createElement("span");
-      mode.textContent = debug.mode === "local" ? "Paikallinen" : "AI";
+      mode.textContent = debug.mode === "local" ? "Lokal" : "KI";
       mode.title = debug.mode === "local"
-        ? "Home Assistant käsitteli pyynnön paikallisella intentillä tai automaatiolla."
-        : "Keskusteluagentti (AI) käsitteli pyynnön.";
+        ? "Home Assistant hat die Anfrage lokal per Intent oder Automation bearbeitet."
+        : "Der Konversationsagent (KI) hat die Anfrage bearbeitet.";
       mode.setAttribute("aria-label", mode.title);
       userMeta.append(mode);
     }
     if (turn.hidden) {
       const hidden = document.createElement("span");
       hidden.className = "hidden-tag";
-      hidden.textContent = "Piilotettu";
-      hidden.title = "Tämä keskustelu on piilossa oletusnäkymästä, mutta säilyy arkistossa.";
+      hidden.textContent = "Ausgeblendet";
+      hidden.title = "Dieses Gespräch ist in der Standardansicht ausgeblendet, bleibt aber im Archiv.";
       userMeta.append(hidden);
     }
     box.append(this._bubble("user", turn.query));
@@ -310,8 +310,8 @@ class VoiceLogsCard extends HTMLElement {
     const activity = this._renderActions(turn);
     const activityButton = this._iconButton(
       "mdi:play",
-      "Näytä toiminta",
-      "Näytä tähän pyyntöön liittyneet toiminnot, kohteet ja tulokset.",
+      "Aktionen anzeigen",
+      "Aktionen, Ziele und Ergebnisse dieser Anfrage anzeigen.",
     );
     activityButton.setAttribute("aria-expanded", "false");
     activityButton.addEventListener("click", () => {
@@ -319,24 +319,24 @@ class VoiceLogsCard extends HTMLElement {
       const open = !activity.hidden;
       activityButton.setAttribute("aria-expanded", String(open));
       activityButton.title = open
-        ? "Piilota tähän pyyntöön liittyneiden toimintojen tiedot."
-        : "Näytä tähän pyyntöön liittyneet toiminnot, kohteet ja tulokset.";
-      activityButton.setAttribute("aria-label", open ? "Piilota toiminta" : "Näytä toiminta");
+        ? "Details zu den Aktionen dieser Anfrage ausblenden."
+        : "Aktionen, Ziele und Ergebnisse dieser Anfrage anzeigen.";
+      activityButton.setAttribute("aria-label", open ? "Aktionen ausblenden" : "Aktionen anzeigen");
       activityButton.querySelector("ha-icon").setAttribute("icon", open ? "mdi:close" : "mdi:play");
     });
     const hideButton = this._iconButton(
       turn.hidden ? "mdi:eye" : "mdi:eye-off",
-      turn.hidden ? "Palauta keskustelu" : "Piilota keskustelu",
+      turn.hidden ? "Gespräch wiederherstellen" : "Gespräch ausblenden",
       turn.hidden
-        ? "Palauta keskustelu oletusnäkymään. Arkistomerkintä säilyy koko ajan."
-        : "Piilota keskustelu oletusnäkymästä. Se säilyy arkistossa ja löytyy Näytä piilotetut -valinnalla.",
+        ? "Gespräch wieder in der Standardansicht anzeigen. Der Archiveintrag bleibt immer erhalten."
+        : "Gespräch in der Standardansicht ausblenden. Es bleibt im Archiv und ist über „Ausgeblendete anzeigen“ auffindbar.",
     );
     hideButton.dataset.id = turn.id;
     hideButton.dataset.action = turn.hidden ? "restore" : "hide";
     const actions = document.createElement("div");
     actions.className = "bubble-actions";
     actions.append(activityButton, hideButton);
-    box.append(this._bubble("assistant", turn.answer || (turn.status === "error" ? "Assist ei pystynyt vastaamaan." : "Vastaus ei sisältänyt tekstiä."), actions));
+    box.append(this._bubble("assistant", turn.answer || (turn.status === "error" ? "Assist konnte nicht antworten." : "Die Antwort enthielt keinen Text."), actions));
     box.append(activity);
     if (this._config.show_diagnostics === true) box.append(this._renderDiagnostics(debug));
     return box;
@@ -360,8 +360,8 @@ class VoiceLogsCard extends HTMLElement {
     details.hidden = true;
     const title = document.createElement("div");
     title.className = "activity-title";
-    title.textContent = "Toiminta";
-    title.title = "Yhteenveto Assist-pyynnön yhteydessä tehdyistä tai pyydetyistä toiminnoista.";
+    title.textContent = "Aktionen";
+    title.title = "Übersicht der Aktionen, die im Rahmen der Assist-Anfrage ausgeführt oder angefordert wurden.";
     details.append(title);
     const operations = turn.actions?.length ? turn.actions : (turn.debug?.tool_names || []).map((name) => ({
       name, status: "historical", targets: [], parameters: {},
@@ -369,35 +369,35 @@ class VoiceLogsCard extends HTMLElement {
     if (!operations.length) {
       const note = document.createElement("p");
       note.textContent = turn.status === "error"
-        ? "Pyyntö epäonnistui."
+        ? "Die Anfrage ist fehlgeschlagen."
         : turn.debug?.response_type === "query_answer"
-          ? "Vastattiin kysymykseen."
-          : "Tarkempia toimintatietoja ei tallennettu tälle vastaukselle.";
+          ? "Eine Frage wurde beantwortet."
+          : "Für diese Antwort wurden keine genaueren Aktionsdaten gespeichert.";
       details.append(note);
       return details;
     }
     const list = document.createElement("ul");
     list.className = "actions";
     const outcomes = {
-      completed: "Suoritettu", failed: "Epäonnistui", answered: "Tiedot luettu",
-      called: "Palvelukutsu tehty",
-      returned: "Työkalu palautti tuloksen", requested: "Kutsu tehtiin, tulosta ei vahvistettu",
-      historical: "Kutsu tallennettu; tulostietoa ei ole saatavilla",
+      completed: "Ausgeführt", failed: "Fehlgeschlagen", answered: "Daten gelesen",
+      called: "Dienstaufruf gesendet",
+      returned: "Werkzeug hat ein Ergebnis geliefert", requested: "Aufruf erfolgt, Ergebnis nicht bestätigt",
+      historical: "Aufruf gespeichert; kein Ergebnis verfügbar",
     };
     const outcomeHelp = {
-      completed: "Home Assistantin intent ilmoitti toiminnon onnistuneeksi.",
-      failed: "Home Assistantin intent ilmoitti toiminnon epäonnistuneeksi.",
-      answered: "Pyyntöön haettiin tietoa; tämä ei itsessään muuta kodin laitteita.",
-      called: "Home Assistant lähetti palvelukutsun. Laitteen lopputilaa ei tässä vahvisteta.",
-      returned: "Työkalu palautti tuloksen. Palautus ei yksin vahvista laitteen tilan muuttuneen.",
-      requested: "Työkalukutsu tehtiin, mutta sen lopputulosta ei voitu vahvistaa.",
-      historical: "Vanha merkintä sisältää kutsun, mutta ei sen tulostietoa.",
+      completed: "Der Home-Assistant-Intent hat die Aktion als erfolgreich gemeldet.",
+      failed: "Der Home-Assistant-Intent hat die Aktion als fehlgeschlagen gemeldet.",
+      answered: "Für die Anfrage wurden Daten abgerufen; das ändert für sich keine Geräte im Haus.",
+      called: "Home Assistant hat einen Dienstaufruf gesendet. Der Endzustand des Geräts wird hier nicht bestätigt.",
+      returned: "Das Werkzeug hat ein Ergebnis geliefert. Das allein bestätigt nicht, dass sich der Gerätezustand geändert hat.",
+      requested: "Der Werkzeugaufruf erfolgte, sein Ergebnis konnte aber nicht bestätigt werden.",
+      historical: "Der ältere Eintrag enthält den Aufruf, aber kein Ergebnis.",
     };
     const labels = {
-      entity_id: "Kohde", name: "Nimi", area: "Alue", area_id: "Alue",
-      item: "Tuote", tuote: "Tuote", lista: "Lista", haku: "Hakusana",
-      temperature: "Lämpötila", brightness: "Kirkkaus", volume_level: "Äänenvoimakkuus",
-      domain: "Palvelualue", service: "Palvelu",
+      entity_id: "Ziel", name: "Name", area: "Bereich", area_id: "Bereich",
+      item: "Artikel", tuote: "Artikel", lista: "Liste", haku: "Suchbegriff",
+      temperature: "Temperatur", brightness: "Helligkeit", volume_level: "Lautstärke",
+      domain: "Domäne", service: "Dienst",
     };
     for (const operation of operations) {
       const item = document.createElement("li");
@@ -409,8 +409,8 @@ class VoiceLogsCard extends HTMLElement {
       }
       const outcome = document.createElement("div");
       outcome.className = "outcome";
-      outcome.textContent = outcomes[operation.status] || "Tulosta ei vahvistettu";
-      outcome.title = outcomeHelp[operation.status] || "Toiminnon lopputulosta ei voitu vahvistaa.";
+      outcome.textContent = outcomes[operation.status] || "Ergebnis nicht bestätigt";
+      outcome.title = outcomeHelp[operation.status] || "Das Ergebnis der Aktion konnte nicht bestätigt werden.";
       item.append(outcome);
       for (const [key, value] of Object.entries(operation.parameters || {})) {
         const parameter = document.createElement("div");
@@ -432,33 +432,33 @@ class VoiceLogsCard extends HTMLElement {
   _actionLabel(name) {
     const normalized = String(name || "").replace(/^script__/, "script.");
     const labels = {
-      HassTurnOn: "Kytkentä päälle", HassTurnOff: "Kytkentä pois",
-      HassLightSet: "Valaistuksen säätö", HassClimateSetTemperature: "Lämpötilan asetus",
-      HassGetState: "Tilan tarkistus", "todo.add_item": "Lisäys listalle",
-      "todo.get_items": "Listan lukeminen", "script.lisaa_ostoslistaan": "Lisäys ostoslistalle",
-      "script.lue_ostoslista": "Ostoslistan lukeminen", "script.ostoslista_onko": "Ostoslistan tarkistus",
-      "script.hae_tietoa": "Tietojen haku", "script.saa": "Säätietojen haku",
-      "script.mika_soi": "Toiston tarkistus", "script.lue_aamukatsaus": "Aamukatsauksen lukeminen",
-      action_done: "Kodin ohjaus", partial_action_done: "Kodin ohjaus", query_answer: "Tietojen lukeminen",
+      HassTurnOn: "Einschalten", HassTurnOff: "Ausschalten",
+      HassLightSet: "Licht einstellen", HassClimateSetTemperature: "Temperatur einstellen",
+      HassGetState: "Zustand abfragen", "todo.add_item": "Zur Liste hinzufügen",
+      "todo.get_items": "Liste lesen", "script.lisaa_ostoslistaan": "Zur Einkaufsliste hinzufügen",
+      "script.lue_ostoslista": "Einkaufsliste lesen", "script.ostoslista_onko": "Einkaufsliste prüfen",
+      "script.hae_tietoa": "Informationen abrufen", "script.saa": "Wetterdaten abrufen",
+      "script.mika_soi": "Wiedergabe prüfen", "script.lue_aamukatsaus": "Morgenüberblick lesen",
+      action_done: "Haussteuerung", partial_action_done: "Haussteuerung", query_answer: "Daten lesen",
     };
     if (labels[normalized]) return labels[normalized];
     const words = normalized.replace(/^script\./, "").replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2");
-    return words ? words[0].toUpperCase() + words.slice(1) : "Toiminto";
+    return words ? words[0].toUpperCase() + words.slice(1) : "Aktion";
   }
 
   _renderDiagnostics(debug) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
-    summary.textContent = "Tekniset tiedot";
-    summary.title = "Putken, puheentunnistuksen ja keskusteluagentin diagnostiikkatiedot.";
+    summary.textContent = "Technische Details";
+    summary.title = "Diagnosedaten zu Pipeline, Spracherkennung und Konversationsagent.";
     details.append(summary);
     const list = document.createElement("dl");
     list.className = "debug";
     const labels = {
-      pipeline_id: "Putki", satellite_id: "Satelliitti", language: "Kieli",
-      stt_engine: "Puheentunnistus", intent_engine: "Keskusteluagentti",
-      mode: "Käsittely", response_type: "Vastaustyyppi", tool_names: "Työkalut",
-      error_code: "Virhekoodi", error_message: "Virhe",
+      pipeline_id: "Pipeline", satellite_id: "Satellit", language: "Sprache",
+      stt_engine: "Spracherkennung", intent_engine: "Konversationsagent",
+      mode: "Verarbeitung", response_type: "Antworttyp", tool_names: "Werkzeuge",
+      error_code: "Fehlercode", error_message: "Fehler",
     };
     for (const [key, labelText] of Object.entries(labels)) {
       const value = debug[key];
@@ -488,7 +488,7 @@ class VoiceLogsCard extends HTMLElement {
     if (!value) return "";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    const locale = this._hass?.locale?.language || navigator.language || "en";
+    const locale = this._hass?.locale?.language || navigator.language || "de";
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const messageDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -523,7 +523,7 @@ class VoiceLogsLatestCard extends HTMLElement {
     const delay = Number(this._config.dismiss_after ?? 30);
     this._dismissAfter = Number.isFinite(delay) ? Math.max(0, delay) : 30;
     this._ensureDom();
-    this.shadowRoot.querySelector("h2").textContent = this._config.title || "Vastaus valmis";
+    this.shadowRoot.querySelector("h2").textContent = this._config.title || "Antwort bereit";
     this._applyDimensions();
   }
 
@@ -693,8 +693,8 @@ class VoiceLogsCardEditor extends HTMLElement {
     form.data = this._config;
     form.schema = this._schema;
     form.computeLabel = (schema) => ({
-      title: "Title", entity: "Entity", page_size: "Conversations per page",
-      height: "Height", width: "Width", show_diagnostics: "Show diagnostics",
+      title: "Titel", entity: "Entität", page_size: "Gespräche pro Seite",
+      height: "Höhe", width: "Breite", show_diagnostics: "Diagnose anzeigen",
     })[schema.name] || schema.name;
   }
 }
@@ -730,8 +730,8 @@ class VoiceLogsLatestCardEditor extends VoiceLogsCardEditor {
     form.data = this._config;
     form.schema = this._schema;
     form.computeLabel = (schema) => ({
-      title: "Title", entity: "Entity", dismiss_after: "Dismiss after (seconds)",
-      height: "Height", width: "Width", show_question: "Show question",
+      title: "Titel", entity: "Entität", dismiss_after: "Ausblenden nach (Sekunden)",
+      height: "Höhe", width: "Breite", show_question: "Frage anzeigen",
     })[schema.name] || schema.name;
   }
 }
@@ -754,7 +754,7 @@ if (!window.customCards.some((card) => card.type === "voice-logs-card")) {
   window.customCards.push({
     type: "voice-logs-card",
     name: "Voice Logs",
-    description: "Live Assist conversations and searchable persistent history",
+    description: "Live-Assist-Gespräche und durchsuchbarer dauerhafter Verlauf",
     preview: true,
     configurable: true,
   });
@@ -762,8 +762,8 @@ if (!window.customCards.some((card) => card.type === "voice-logs-card")) {
 if (!window.customCards.some((card) => card.type === "voice-logs-latest-card")) {
   window.customCards.push({
     type: "voice-logs-latest-card",
-    name: "Voice Logs Latest Reply",
-    description: "Show the latest Assist reply briefly, then hide it",
+    name: "Voice Logs – Letzte Antwort",
+    description: "Zeigt die letzte Assist-Antwort kurz an und blendet sie dann aus",
     preview: true,
     configurable: true,
   });
